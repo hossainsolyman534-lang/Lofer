@@ -1,0 +1,8 @@
+{
+  "name": "Suede Loafer Storefront & CMS Portal",
+  "description": "Premium landing page for Maroon Suede Loafer featuring an admin CMS control panel, Facebook Pixel tracking, and real-time orders manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
