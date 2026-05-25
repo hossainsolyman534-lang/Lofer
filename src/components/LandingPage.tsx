@@ -555,7 +555,7 @@ export default function LandingPage({
           {/* Lifestyle Pair Image */}
           <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-zinc-800 aspect-[4/3]">
             <img
-              src="/src/assets/images/maroon_loafer_style_1779731287040.png"
+              src={config.styleSectionImage || "/src/assets/images/maroon_loafer_style_1779731287040.png"}
               alt="Person wearing maroon suede loafers styled beautifully"
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
@@ -578,7 +578,7 @@ export default function LandingPage({
           {/* Detail Image left column */}
           <div className="md:col-span-5 relative aspect-square rounded-2xl overflow-hidden border border-zinc-200/50 shadow-lg">
             <img
-              src="/src/assets/images/maroon_loafer_detail_1779731267543.png"
+              src={config.detailSectionImage || "/src/assets/images/maroon_loafer_detail_1779731267543.png"}
               alt="Close quality stitch display of Suede loafer"
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
@@ -891,21 +891,37 @@ export default function LandingPage({
                       <span>Size Guide</span>
                     </button>
                   </div>
-                  <div className="grid grid-cols-6 gap-2">
-                    {["39", "40", "41", "42", "43", "44"].map((sz) => (
-                      <button
-                        type="button"
-                        key={sz}
-                        onClick={() => handleSizeSelect(sz)}
-                        className={`py-3.5 text-center text-sm font-black rounded-xl border-2 transition-all cursor-pointer ${
-                          formData.size === sz
-                            ? "bg-zinc-950 text-white border-zinc-950 shadow-md scale-95"
-                            : "bg-zinc-50 text-zinc-800 border-zinc-250 hover:bg-zinc-100"
-                        }`}
-                      >
-                        {sz}
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    {["39", "40", "41", "42", "43", "44"].map((sz) => {
+                      const stock = config.sizeStock ? (config.sizeStock[sz] ?? 0) : 10;
+                      const isOutOfStock = stock <= 0;
+                      return (
+                        <button
+                          type="button"
+                          key={sz}
+                          disabled={isOutOfStock}
+                          onClick={() => handleSizeSelect(sz)}
+                          className={`py-2 px-1 text-center rounded-xl border-2 transition-all flex flex-col items-center justify-center relative ${
+                            isOutOfStock
+                              ? "bg-zinc-100 text-zinc-400 border-zinc-200 cursor-not-allowed opacity-60"
+                              : formData.size === sz
+                              ? "bg-zinc-950 text-white border-zinc-950 shadow-md scale-95"
+                              : "bg-zinc-50 text-zinc-800 border-zinc-250 hover:bg-zinc-100 cursor-pointer"
+                          }`}
+                        >
+                          <span className={`text-base font-black ${isOutOfStock ? "line-through text-zinc-300" : ""}`}>{sz}</span>
+                          <span className={`text-[9px] font-semibold block leading-tight ${
+                            isOutOfStock 
+                              ? "text-red-500 text-3xs" 
+                              : stock <= 5 
+                              ? "text-amber-600 font-black animate-pulse" 
+                              : "text-zinc-400 font-medium"
+                          }`}>
+                            {isOutOfStock ? "Stock Out" : stock <= 5 ? `${stock} left` : `${stock} in stock`}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

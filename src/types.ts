@@ -58,6 +58,9 @@ export interface ProductConfig {
   fbPageLink: string;
   whatsAppLink: string;
   contactPhone: string;
+  styleSectionImage: string;
+  detailSectionImage: string;
+  sizeStock: Record<string, number>;
 }
 
 export interface Order {

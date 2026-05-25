@@ -113,6 +113,16 @@ export default function App() {
     };
 
     setOrders((prev) => [newOrder, ...prev]);
+
+    // Decrement corresponding size stock count
+    setProductConfig((prev) => {
+      const updatedStock = { ...prev.sizeStock };
+      if (updatedStock[orderData.size] !== undefined) {
+        updatedStock[orderData.size] = Math.max(0, updatedStock[orderData.size] - orderData.quantity);
+      }
+      return { ...prev, sizeStock: updatedStock };
+    });
+
     return nextId;
   };
 
@@ -120,6 +130,13 @@ export default function App() {
   const handleUpdateOrderStatus = (orderId: string, status: OrderStatus) => {
     setOrders((prev) =>
       prev.map((ord) => (ord.id === orderId ? { ...ord, status } : ord))
+    );
+  };
+
+  // Edit/update any fields of an order
+  const handleEditOrder = (updatedOrder: Order) => {
+    setOrders((prev) =>
+      prev.map((ord) => (ord.id === updatedOrder.id ? updatedOrder : ord))
     );
   };
 
@@ -136,6 +153,7 @@ export default function App() {
         orders={orders}
         onUpdateConfig={setProductConfig}
         onUpdateOrderStatus={handleUpdateOrderStatus}
+        onEditOrder={handleEditOrder}
         onDeleteOrder={handleDeleteOrder}
         tracking={tracking}
         onUpdateTracking={setTracking}

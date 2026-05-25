@@ -25,7 +25,9 @@ import {
   Facebook,
   Lock,
   Compass,
-  AlertCircle
+  AlertCircle,
+  Image,
+  PackageOpen
 } from "lucide-react";
 import { ProductConfig, Order, OrderStatus, TrackingPixels } from "../types";
 
@@ -34,6 +36,7 @@ interface AdminPanelProps {
   orders: Order[];
   onUpdateConfig: (newConfig: ProductConfig) => void;
   onUpdateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  onEditOrder: (updatedOrder: Order) => void;
   onDeleteOrder: (orderId: string) => void;
   tracking: TrackingPixels;
   onUpdateTracking: (newTracking: TrackingPixels) => void;
@@ -45,6 +48,7 @@ export default function AdminPanel({
   orders,
   onUpdateConfig,
   onUpdateOrderStatus,
+  onEditOrder,
   onDeleteOrder,
   tracking,
   onUpdateTracking,
@@ -63,6 +67,7 @@ export default function AdminPanel({
   const [orderSearch, setOrderSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [editOrderData, setEditOrderData] = useState<Order | null>(null);
 
   // New review form
   const [newReview, setNewReview] = useState({ author: "", comment: "", rating: 5 });
@@ -76,11 +81,11 @@ export default function AdminPanel({
   // Handle Logins
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (username.trim() === "admin" && password === "admin123") {
+    if (username.trim() === "solyman" && password === "87654321") {
       setIsAuthenticated(true);
       setAuthError("");
     } else {
-      setAuthError("ভুল ইউজারনেম অথবা পাসওয়ার্ড দিয়েছেন (Hint: admin / admin123)");
+      setAuthError("ভুল ইউজারনেম অথবা পাসওয়ার্ড দিয়েছেন!");
     }
   };
 
@@ -298,7 +303,7 @@ export default function AdminPanel({
               <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Username</label>
               <input
                 type="text"
-                placeholder="যেমন: admin"
+                placeholder="Username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-sm font-medium focus:outline-none focus:border-zinc-700 focus:ring-3 focus:ring-zinc-400/5 text-zinc-100 transition-all font-mono"
@@ -309,16 +314,11 @@ export default function AdminPanel({
               <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">Password</label>
               <input
                 type="password"
-                placeholder="যেমন: admin123"
+                placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-sm font-medium focus:outline-none focus:border-zinc-700 focus:ring-3 focus:ring-zinc-400/5 text-zinc-100 transition-all font-mono"
               />
-            </div>
-
-            <div className="p-3 bg-zinc-900/60 rounded-xl border border-zinc-800/60 text-3xs text-zinc-400 leading-snug">
-              <span className="font-semibold text-zinc-300 block mb-1">🔑 Demo Credentials:</span>
-              ইউজারনেম: <code className="text-amber-500 font-mono font-bold">admin</code> | পাসওয়ার্ড: <code className="text-amber-500 font-mono font-bold">admin123</code>
             </div>
 
             <button
@@ -766,89 +766,268 @@ export default function AdminPanel({
               </table>
             </div>
 
-            {/* Modal Order details View */}
+            {/* Modal Order details View / Edit */}
             {selectedOrder && (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                <div onClick={() => setSelectedOrder(null)} className="fixed inset-0 bg-black/50 backdrop-blur-3xs" />
-                <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl space-y-6 border border-zinc-200">
-                  <div className="flex justify-between items-baseline border-b pb-4">
-                    <div className="space-y-1">
-                      <h3 className="text-lg font-extrabold text-zinc-950 font-sans">অর্ডার বিবরণী (Order Details)</h3>
-                      <p className="text-3xs text-zinc-400">ID: {selectedOrder.id} • Date: {new Date(selectedOrder.date).toLocaleString()}</p>
+                <div onClick={() => { setSelectedOrder(null); setEditOrderData(null); }} className="fixed inset-0 bg-black/50 backdrop-blur-3xs" />
+                <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl space-y-5 border border-zinc-200">
+                  <div className="flex justify-between items-center border-b pb-4">
+                    <div className="space-y-0.5">
+                      <h3 className="text-base font-extrabold text-zinc-950 font-sans">
+                        {editOrderData ? "অর্ডার তথ্য সংশোধন (Edit Order)" : "অর্ডার বিবরণী (Order Details)"}
+                      </h3>
+                      <p className="text-[10px] text-zinc-400">ID: {selectedOrder.id} • Date: {new Date(selectedOrder.date).toLocaleString()}</p>
                     </div>
-                    <button
-                      onClick={() => setSelectedOrder(null)}
-                      className="px-2.5 py-1 text-xs border border-zinc-250 hover:bg-zinc-50 rounded-lg text-zinc-600 font-bold"
-                    >
-                      বন্ধ করুন / Close
-                    </button>
+                    <div className="flex gap-2">
+                      {!editOrderData && (
+                        <button
+                          onClick={() => setEditOrderData({ ...selectedOrder })}
+                          className="px-3 py-1.5 text-2xs bg-amber-500 hover:bg-amber-600 text-zinc-950 rounded-xl font-bold transition-all shadow-3xs"
+                        >
+                          তথ্য এডিট করুন
+                        </button>
+                      )}
+                      <button
+                        onClick={() => { setSelectedOrder(null); setEditOrderData(null); }}
+                        className="px-3 py-1.5 text-2xs border border-zinc-250 hover:bg-zinc-100 rounded-xl text-zinc-650 font-bold"
+                      >
+                        বন্ধ করুন / Close
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Customer credentials box */}
-                  <div className="space-y-4 text-xs md:text-sm text-zinc-700 font-medium">
-                    <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-150 space-y-3">
-                      <div className="flex items-center gap-2.5">
-                        <User className="w-4.5 h-4.5 text-zinc-400 shrink-0" />
-                        <div>
-                          <p className="font-black text-zinc-950 text-sm">{selectedOrder.customerName}</p>
-                          <p className="font-mono text-zinc-500 font-semibold">{selectedOrder.customerPhone}</p>
+                  {/* Dynamic Form Render */}
+                  {editOrderData ? (
+                    <div className="space-y-3 shrink-0">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-2xs font-bold text-zinc-700">
+                        {/* Customer Name */}
+                        <div className="space-y-1">
+                          <label className="block text-3xs text-zinc-400 uppercase">গ্রাহকের নাম (Customer Name)</label>
+                          <input
+                            type="text"
+                            value={editOrderData.customerName}
+                            onChange={(e) => setEditOrderData({ ...editOrderData, customerName: e.target.value })}
+                            className="w-full px-3.5 py-2 border rounded-xl bg-zinc-50 border-zinc-200 text-xs font-semibold text-zinc-900 focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        {/* Customer Phone */}
+                        <div className="space-y-1">
+                          <label className="block text-3xs text-zinc-400 uppercase">গ্রাহকের ফোন (Phone)</label>
+                          <input
+                            type="text"
+                            value={editOrderData.customerPhone}
+                            onChange={(e) => setEditOrderData({ ...editOrderData, customerPhone: e.target.value })}
+                            className="w-full px-3.5 py-2 border rounded-xl bg-zinc-50 border-zinc-200 text-xs font-bold font-mono text-zinc-900 focus:bg-white focus:outline-none"
+                          />
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-2.5 border-t border-zinc-200/80 pt-2.5">
-                        <MapPin className="w-4.5 h-4.5 text-zinc-400 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="leading-relaxed text-zinc-600">{selectedOrder.customerAddress}</p>
-                          <p className="text-3xs font-extrabold uppercase tracking-wide text-zinc-400 mt-0.5">
-                            {selectedOrder.deliveryZone === "inside" ? "Dhaka City Inside Home Delivery" : "Outside Dhaka Home Delivery"}
-                          </p>
+                      {/* Customer Address */}
+                      <div className="space-y-1 text-2xs">
+                        <label className="block text-3xs font-bold text-zinc-400 uppercase">বিস্তারিত ঠিকানা (Delivery Address)</label>
+                        <textarea
+                          rows={2}
+                          value={editOrderData.customerAddress}
+                          onChange={(e) => setEditOrderData({ ...editOrderData, customerAddress: e.target.value })}
+                          className="w-full px-3.5 py-2 border rounded-xl bg-zinc-50 border-zinc-200 text-xs font-medium text-zinc-900 focus:bg-white focus:outline-none leading-relaxed"
+                        />
+                      </div>
+
+                      {/* Size guide and values */}
+                      <div className="grid grid-cols-2 gap-3 text-2xs">
+                        <div className="space-y-1">
+                          <label className="block text-3xs font-bold text-zinc-400 uppercase">সাইজ (Size)</label>
+                          <select
+                            value={editOrderData.size}
+                            onChange={(e) => setEditOrderData({ ...editOrderData, size: e.target.value })}
+                            className="w-full px-3.5 py-2 border rounded-xl bg-zinc-50 border-zinc-200 text-xs font-extrabold text-zinc-900 focus:bg-white focus:outline-none"
+                          >
+                            {["39", "40", "41", "42", "43", "44"].map((sz) => (
+                              <option key={sz} value={sz}>EU {sz}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="block text-3xs font-bold text-zinc-400 uppercase">পরিমাণ (Quantity)</label>
+                          <input
+                            type="number"
+                            min={1}
+                            value={editOrderData.quantity}
+                            onChange={(e) => {
+                              const qty = Math.max(1, parseInt(e.target.value, 10) || 1);
+                              const total = config.offerPrice * qty + editOrderData.deliveryCharge;
+                              setEditOrderData({ ...editOrderData, quantity: qty, totalPrice: total });
+                            }}
+                            className="w-full px-3.5 py-2 border rounded-xl bg-zinc-50 border-zinc-200 text-xs font-extrabold text-zinc-900 font-mono focus:bg-white focus:outline-none"
+                          />
                         </div>
                       </div>
+
+                      {/* Delivery Charge controls */}
+                      <div className="grid grid-cols-3 gap-3 text-2xs">
+                        <div className="space-y-1">
+                          <label className="block text-3xs font-bold text-zinc-400 uppercase">এলাকা (Zone)</label>
+                          <select
+                            value={editOrderData.deliveryZone}
+                            onChange={(e) => {
+                              const zone = e.target.value as "inside" | "outside";
+                              const charge = zone === "inside" ? config.deliveryChargeInsideDhaka : config.deliveryChargeOutsideDhaka;
+                              const total = config.offerPrice * editOrderData.quantity + charge;
+                              setEditOrderData({ ...editOrderData, deliveryZone: zone, deliveryCharge: charge, totalPrice: total });
+                            }}
+                            className="w-full px-2 py-2 border rounded-xl bg-zinc-50 border-zinc-200 text-[11px] font-bold text-zinc-900"
+                          >
+                            <option value="inside">ঢাকা সিটি</option>
+                            <option value="outside">ঢাকার বাইরে</option>
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="block text-3xs font-bold text-zinc-400 uppercase">কুরিয়ার চার্জ (Courier)</label>
+                          <input
+                            type="number"
+                            value={editOrderData.deliveryCharge}
+                            onChange={(e) => {
+                              const charge = parseInt(e.target.value, 10) || 0;
+                              const total = config.offerPrice * editOrderData.quantity + charge;
+                              setEditOrderData({ ...editOrderData, deliveryCharge: charge, totalPrice: total });
+                            }}
+                            className="w-full px-3.5 py-2 border rounded-xl bg-zinc-50 border-zinc-200 text-xs font-bold font-mono text-zinc-900"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="block text-3xs font-bold text-zinc-400 uppercase">সর্বমোট বিল (Total Invoice)</label>
+                          <input
+                            type="number"
+                            value={editOrderData.totalPrice}
+                            onChange={(e) => setEditOrderData({ ...editOrderData, totalPrice: parseInt(e.target.value, 10) || 0 })}
+                            className="w-full px-3.5 py-2 border rounded-xl bg-zinc-150 border-zinc-200 text-xs font-black font-mono text-zinc-900 text-right text-emerald-800"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Status and Note */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-2xs">
+                        <div className="space-y-1">
+                          <label className="block text-3xs font-bold text-zinc-400 uppercase">স্ট্যাটাস (Status)</label>
+                          <select
+                            value={editOrderData.status}
+                            onChange={(e) => setEditOrderData({ ...editOrderData, status: e.target.value as OrderStatus })}
+                            className="w-full px-3.5 py-2 border rounded-xl bg-zinc-50 border-zinc-200 text-xs font-semibold text-zinc-900"
+                          >
+                            <option value={OrderStatus.PENDING}>{OrderStatus.PENDING}</option>
+                            <option value={OrderStatus.CONFIRMED}>{OrderStatus.CONFIRMED}</option>
+                            <option value={OrderStatus.SHIPPED}>{OrderStatus.SHIPPED}</option>
+                            <option value={OrderStatus.DELIVERED}>{OrderStatus.DELIVERED}</option>
+                            <option value={OrderStatus.CANCELLED}>{OrderStatus.CANCELLED}</option>
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="block text-3xs font-bold text-zinc-400 uppercase">বিশেষ নোট (Customer Note)</label>
+                          <input
+                            type="text"
+                            value={editOrderData.optionalNote || ""}
+                            onChange={(e) => setEditOrderData({ ...editOrderData, optionalNote: e.target.value })}
+                            className="w-full px-3.5 py-2 border rounded-xl bg-zinc-50 border-zinc-200 text-xs font-semibold text-zinc-900 focus:bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2 text-xs font-semibold pt-4 border-t">
+                        <button
+                          onClick={() => {
+                            onEditOrder(editOrderData);
+                            setSelectedOrder(editOrderData);
+                            setEditOrderData(null);
+                          }}
+                          className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-center cursor-pointer shadow-3xs"
+                        >
+                          তথ্য সংরক্ষণ করুন (Save Updates)
+                        </button>
+                        <button
+                          onClick={() => setEditOrderData(null)}
+                          className="flex-1 py-2.5 bg-zinc-150 hover:bg-zinc-250 text-zinc-700 rounded-xl text-center cursor-pointer"
+                        >
+                          বাতিল (Cancel)
+                        </button>
+                      </div>
                     </div>
+                  ) : (
+                    /* Read-Only Modal View */
+                    <div className="space-y-4 text-xs md:text-sm text-zinc-700 font-medium">
+                      <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-150 space-y-3">
+                        <div className="flex items-center gap-2.5">
+                          <User className="w-4.5 h-4.5 text-zinc-400 shrink-0" />
+                          <div>
+                            <p className="font-black text-zinc-950 text-sm">{selectedOrder.customerName}</p>
+                            <p className="font-mono text-zinc-500 font-semibold">{selectedOrder.customerPhone}</p>
+                          </div>
+                        </div>
 
-                    {/* Order invoice detail row */}
-                    <div className="space-y-2 border border-zinc-200 rounded-2xl p-4">
-                      <h4 className="font-bold text-zinc-800 text-xs border-b pb-2">ইনভয়েস তথ্য (Invoice Info)</h4>
-                      <div className="flex justify-between">
-                        <span>নির্বাচিত প্রোডাক্ট:</span>
-                        <span className="font-bold text-zinc-900">{config.productName}</span>
+                        <div className="flex items-start gap-2.5 border-t border-zinc-200/80 pt-2.5">
+                          <MapPin className="w-4.5 h-4.5 text-zinc-400 shrink-0 mt-0.5" />
+                          <div>
+                            <p className="leading-relaxed text-zinc-650">{selectedOrder.customerAddress}</p>
+                            <p className="text-[10px] font-extrabold uppercase tracking-wide text-zinc-400 mt-0.5">
+                              {selectedOrder.deliveryZone === "inside" ? "Dhaka City Inside Home Delivery" : "Outside Dhaka Home Delivery"}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex justify-between">
-                        <span>সাইজ ও পরিমাণ:</span>
-                        <span className="font-extrabold text-zinc-900">EU {selectedOrder.size} / {selectedOrder.quantity} Pair</span>
+
+                      {/* Order invoice detail row */}
+                      <div className="space-y-2 border border-zinc-200 rounded-2xl p-4">
+                        <h4 className="font-bold text-zinc-800 text-xs border-b pb-2">ইনভয়েস তথ্য (Invoice Info)</h4>
+                        <div className="flex justify-between">
+                          <span>নির্বাচিত প্রোডাক্ট:</span>
+                          <span className="font-bold text-zinc-900">{config.productName}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>সাইজ ও পরিমাণ:</span>
+                          <span className="font-extrabold text-zinc-900">EU {selectedOrder.size} / {selectedOrder.quantity} Pair</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>ডেলিভারি চার্জ:</span>
+                          <span>{selectedOrder.deliveryCharge} Tk</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>অর্ডারের অবস্থা State:</span>
+                          <span className="font-bold">{selectedOrder.status}</span>
+                        </div>
+                        <div className="flex justify-between text-base border-t border-dashed pt-2 font-black text-zinc-900" id="selected-total-order-bill">
+                          <span>সর্বমোট মূল্য:</span>
+                          <span className="theme-accent-text">{selectedOrder.totalPrice} Tk</span>
+                        </div>
                       </div>
-                      <div className="flex justify-between">
-                        <span>ডেলিভারি চার্জ:</span>
-                        <span>{selectedOrder.deliveryCharge} Tk</span>
-                      </div>
-                      <div className="flex justify-between text-base border-t border-dashed pt-2 font-black text-zinc-900">
-                        <span>সর্বমোট মূল্য:</span>
-                        <span className="theme-accent-text">{selectedOrder.totalPrice} Tk</span>
+
+                      {selectedOrder.optionalNote && (
+                        <div className="p-3 bg-orange-50 text-orange-800 border border-orange-100 rounded-xl">
+                          <span className="font-bold text-xs block mb-1">📝 বিশেষ নোট / Note:</span>
+                          <p className="text-xs">{selectedOrder.optionalNote}</p>
+                        </div>
+                      )}
+
+                      <div className="flex gap-2 text-xs font-semibold">
+                        <button
+                          onClick={() => {
+                            onUpdateOrderStatus(selectedOrder.id, OrderStatus.CONFIRMED);
+                            setSelectedOrder({ ...selectedOrder, status: OrderStatus.CONFIRMED });
+                          }}
+                          className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl cursor-pointer"
+                        >
+                          অর্ডার কাস্টমার নিশ্চিত
+                        </button>
+                        <button
+                          onClick={() => {
+                            onUpdateOrderStatus(selectedOrder.id, OrderStatus.DELIVERED);
+                            setSelectedOrder({ ...selectedOrder, status: OrderStatus.DELIVERED });
+                          }}
+                          className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl cursor-pointer"
+                        >
+                          ডেলিভারি সম্পন্ন ওকে
+                        </button>
                       </div>
                     </div>
-
-                    {selectedOrder.optionalNote && (
-                      <div className="p-3 bg-orange-50 text-orange-800 border border-orange-100 rounded-xl">
-                        <span className="font-bold text-xs block mb-1">📝 বিশেষ নোট / Note:</span>
-                        <p className="text-xs">{selectedOrder.optionalNote}</p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex gap-2 text-xs font-semibold">
-                    <button
-                      onClick={() => onUpdateOrderStatus(selectedOrder.id, OrderStatus.CONFIRMED)}
-                      className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl"
-                    >
-                      অর্ডার নিশ্চিত করুন
-                    </button>
-                    <button
-                      onClick={() => onUpdateOrderStatus(selectedOrder.id, OrderStatus.DELIVERED)}
-                      className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl"
-                    >
-                      ডেলিভারি সম্পন্ন হয়েছে
-                    </button>
-                  </div>
+                  )}
                 </div>
               </div>
             )}
@@ -1026,6 +1205,173 @@ export default function AdminPanel({
                   <Save className="w-4.5 h-4.5" />
                   <span>সংরক্ষণ করুন / Save Texts</span>
                 </button>
+              </div>
+            </div>
+
+            {/* Live Stock & Dynamic Media CMS Customizer */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-transparent">
+              {/* Size Stocks Manager (স্টক ব্যবস্থাপনা) */}
+              <div className="bg-white rounded-3xl border border-zinc-200 p-5 md:p-6 shadow-sm space-y-4">
+                <h3 className="font-bold text-base text-zinc-950 border-b pb-3 flex items-center gap-2">
+                  <PackageOpen className="w-5 h-5 text-zinc-650" />
+                  <span>সাইজ ভিত্তিক স্টক কাস্টমাইজেশন (Size Stocks)</span>
+                </h3>
+                <p className="text-zinc-500 text-xs leading-relaxed">
+                  গ্রাহক শুধুমাত্র ইন-স্টক থাকা সাইজগুলোই সিলেক্ট করতে পারবেন। যেকোনো সাইজের স্টক ০ সেট করলে ল্যান্ডিং পেজে স্বয়ংক্রিয়ভাবে "Stock Out" দেখাবে এবং কাস্টমার অর্ডার করতে পারবেন না।
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
+                  {["39", "40", "41", "42", "43", "44"].map((sz) => {
+                    const currentStock = config.sizeStock ? (config.sizeStock[sz] ?? 0) : 10;
+                    return (
+                      <div key={sz} className="p-3 bg-zinc-50 border border-zinc-200 rounded-2xl space-y-1.5 hover:bg-zinc-100/50 transition-all flex flex-col justify-between">
+                        <span className="block font-black text-xs text-zinc-900">EU Size {sz}</span>
+                        <input
+                          type="number"
+                          min={0}
+                          value={currentStock}
+                          onChange={(e) => {
+                            const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+                            const updatedStock = {
+                              ...(config.sizeStock || { "39": 10, "40": 15, "41": 20, "42": 18, "43": 12, "44": 8 }),
+                              [sz]: val
+                            };
+                            onUpdateConfig({
+                              ...config,
+                              sizeStock: updatedStock
+                            });
+                          }}
+                          className={`w-full px-3 py-1.5 border rounded-xl text-center font-bold font-mono text-xs bg-white focus:outline-none ${
+                            currentStock === 0 
+                              ? "border-red-300 text-red-650" 
+                              : currentStock <= 5 
+                              ? "border-amber-300 text-amber-650 animate-pulse" 
+                              : "border-zinc-250 text-zinc-900"
+                          }`}
+                        />
+                        <span className={`block text-[10px] text-center font-bold ${
+                          currentStock === 0 ? "text-red-500" : currentStock <= 5 ? "text-amber-600" : "text-zinc-500"
+                        }`}>
+                          {currentStock === 0 ? "মজুদ শেষ" : currentStock <= 5 ? "সীমিত স্টক" : "ইন স্টক"}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Shoe Image Media Customizer (ইমেজ সমূহের সোর্স) */}
+              <div className="bg-white rounded-3xl border border-zinc-200 p-5 md:p-6 shadow-sm space-y-4">
+                <h3 className="font-bold text-base text-zinc-950 border-b pb-3 flex items-center gap-2">
+                  <Image className="w-5 h-5 text-zinc-650" />
+                  <span>মিডিয়া ও ইমেজ কাস্টমাইজ করুন (Dynamic Image Assets)</span>
+                </h3>
+                <p className="text-zinc-500 text-xs leading-relaxed">
+                  ল্যান্ডিং পেজে ব্যবহৃত সকল স্লাইড ও সেকশনের ছবি লিংক পরিবর্তনের মাধ্যমে পরিবর্তন করতে পারবেন। যেকোনো ভ্যালিড ইমেজ URL বসিয়ে সরাসরি ছবি রিফ্রেশ করুন।
+                </p>
+
+                <div className="space-y-4 text-xs font-semibold text-zinc-700">
+                  {/* Hero Slider Images (1, 2, 3) */}
+                  <div className="space-y-2 border-b pb-3">
+                    <span className="block font-bold text-zinc-800 text-xs">মূল হিরো স্লাইডার ছবিসমূহ (Slider Images)</span>
+                    
+                    {[0, 1, 2].map((idx) => {
+                      const imgUrl = config.featuredImages[idx] || "";
+                      return (
+                        <div key={idx} className="flex gap-2.5 items-center">
+                          <img
+                            src={imgUrl}
+                            alt={`Preview ${idx + 1}`}
+                            className="w-11 h-11 object-cover rounded-xl border shrink-0 bg-zinc-50"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=600";
+                            }}
+                          />
+                          <div className="flex-1 space-y-0.5">
+                            <label className="block text-[10px] text-zinc-400">Slide {idx + 1} Image URL</label>
+                            <input
+                              type="text"
+                              value={imgUrl}
+                              onChange={(e) => {
+                                const newFeatured = [...config.featuredImages];
+                                newFeatured[idx] = e.target.value;
+                                onUpdateConfig({
+                                  ...config,
+                                  featuredImages: newFeatured
+                                });
+                              }}
+                              className="w-full px-3 py-1.5 border border-zinc-250 bg-zinc-50 rounded-lg text-xs text-zinc-900 focus:bg-white focus:outline-none"
+                              placeholder="https://..."
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Section Images */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    {/* Lifestyle section image */}
+                    <div className="space-y-1.5 p-2 bg-zinc-50 border rounded-2xl flex flex-col justify-between">
+                      <div className="flex gap-2 items-center">
+                        <img
+                          src={config.styleSectionImage || ""}
+                          alt="Style"
+                          className="w-9 h-9 object-cover rounded-lg border shrink-0 bg-white"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=600";
+                          }}
+                        />
+                        <div>
+                          <label className="block text-2xs text-zinc-800 font-bold">লাইফস্টাইল সেকশন ইমেজ</label>
+                          <span className="text-[10px] text-zinc-400 block leading-none">Lifestyle Image</span>
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        value={config.styleSectionImage || ""}
+                        onChange={(e) => {
+                          onUpdateConfig({
+                            ...config,
+                            styleSectionImage: e.target.value
+                          });
+                        }}
+                        className="w-full px-2.5 py-1.5 border border-zinc-250 bg-white rounded-lg text-2xs text-zinc-800 focus:outline-none mt-1"
+                        placeholder="https://..."
+                      />
+                    </div>
+
+                    {/* Closer details image */}
+                    <div className="space-y-1.5 p-2 bg-zinc-50 border rounded-2xl flex flex-col justify-between">
+                      <div className="flex gap-2 items-center">
+                        <img
+                          src={config.detailSectionImage || ""}
+                          alt="Detail"
+                          className="w-9 h-9 object-cover rounded-lg border shrink-0 bg-white"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=600";
+                          }}
+                        />
+                        <div>
+                          <label className="block text-2xs text-zinc-800 font-bold">ডিটেইল সেকশন ইমেজ</label>
+                          <span className="text-[10px] text-zinc-400 block leading-none">Close-up Detail</span>
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        value={config.detailSectionImage || ""}
+                        onChange={(e) => {
+                          onUpdateConfig({
+                            ...config,
+                            detailSectionImage: e.target.value
+                          });
+                        }}
+                        className="w-full px-2.5 py-1.5 border border-zinc-250 bg-white rounded-lg text-2xs text-zinc-800 focus:outline-none mt-1"
+                        placeholder="https://..."
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 

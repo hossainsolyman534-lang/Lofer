@@ -40,7 +40,17 @@ export const DEFAULT_PRODUCT_CONFIG: ProductConfig = {
   seoDescription: "স্টাইলিশ ও ইউনিক লুকের জন্য তৈরি জেনুইন ওয়াটার-রেসিস্ট্যান্ট কাউ সুয়েড লোফার। সারা দেশে হোম ডেলিভারি।",
   fbPageLink: "https://facebook.com/premium.footwear.bd",
   whatsAppLink: "https://wa.me/8801700000000",
-  contactPhone: "+880 1700-000000"
+  contactPhone: "+880 1700-000000",
+  styleSectionImage: "/src/assets/images/maroon_loafer_style_1779731287040.png",
+  detailSectionImage: "/src/assets/images/maroon_loafer_detail_1779731267543.png",
+  sizeStock: {
+    "39": 10,
+    "40": 15,
+    "41": 20,
+    "42": 18,
+    "43": 12,
+    "44": 8
+  }
 };
 
 export const INITIAL_ORDERS: Order[] = [
